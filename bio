@@ -1,0 +1,71 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+st.set_page_config(page_title="갯벌 생물 탐사 대시보드", layout="wide")
+
+st.title("🌊 갯벌에 서식하는 생물 통계 대시보드")
+
+# --------------------------
+# 1. 기본 데이터 구성
+# --------------------------
+data = {
+    "분류": ["연체동물", "절지동물", "극피동물", "자포동물"],
+    "예시종": ["조개, 고둥", "게, 새우", "불가사리, 성게", "말미잘, 산호"],
+    "개체수": [45, 35, 12, 8],
+}
+df = pd.DataFrame(data)
+
+# --------------------------
+# 2. 생물 분류별 비율 그래프
+# --------------------------
+col1, col2 = st.columns(2)
+with col1:
+    st.subheader("🦀 생물 분류별 구성 비율")
+    fig1 = px.pie(df, names="분류", values="개체수", hole=0.4, color_discrete_sequence=px.colors.qualitative.Pastel)
+    st.plotly_chart(fig1, use_container_width=True)
+
+# --------------------------
+# 3. 서식지별 주요 생물
+# --------------------------
+habitat_data = pd.DataFrame({
+    "서식지": ["펄 갯벌", "펄 갯벌", "모래 갯벌", "모래 갯벌"],
+    "생물": ["게", "갯지렁이", "조개", "고둥"],
+    "개체수": [20, 15, 25, 10]
+})
+
+with col2:
+    st.subheader("🏝️ 서식지 유형별 생물 분포")
+    fig2 = px.bar(habitat_data, x="서식지", y="개체수", color="생물", barmode="group",
+                  text="개체수", color_discrete_sequence=px.colors.qualitative.Set2)
+    st.plotly_chart(fig2, use_container_width=True)
+
+# --------------------------
+# 4. 생태적 역할 분포
+# --------------------------
+role_data = pd.DataFrame({
+    "역할": ["퇴적물식자", "부유물식자"],
+    "비율": [60, 40]
+})
+st.subheader("🔬 생태적 역할별 구성 비율")
+fig3 = px.pie(role_data, names="역할", values="비율", color_discrete_sequence=px.colors.qualitative.Safe)
+st.plotly_chart(fig3, use_container_width=True)
+
+# --------------------------
+# 5. 학생 참여 데이터 입력 (선택적)
+# --------------------------
+st.subheader("📋 학생 채집 데이터 입력")
+st.caption("조사한 생물 정보를 입력하면 실시간 통계에 반영됩니다.")
+
+with st.form("input_form"):
+    name = st.text_input("이름")
+    species = st.text_input("채집한 생물명")
+    count = st.number_input("개체수", min_value=1, step=1)
+    submit = st.form_submit_button("추가")
+
+if submit:
+    st.success(f"{name} 학생이 {species} {count}마리를 기록했습니다!")
+
+st.markdown("---")
+st.caption("📘 데이터 출처: ‘갯벌에 서식하는 생물’ 학습자료 기반 예시")
+
